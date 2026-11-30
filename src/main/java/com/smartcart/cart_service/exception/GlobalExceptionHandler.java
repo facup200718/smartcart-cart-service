@@ -49,4 +49,21 @@ public class GlobalExceptionHandler {
     ) {
         return buildResponse(HttpStatus.NOT_FOUND, exception.getMessage());
     }
+
+    @ExceptionHandler(ProductNotAvailableException.class)
+    public ResponseEntity<Map<String, Object>> handleProductNotAvailable(
+            ProductNotAvailableException exception
+    ) {
+        return buildResponse(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(ProductServiceUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleProductServiceUnavailable(
+            ProductServiceUnavailableException exception
+    ) {
+        return buildResponse(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                exception.getMessage()
+        );
+    }
 }

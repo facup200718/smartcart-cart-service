@@ -2,30 +2,38 @@
 
 ## Storage
 
-Cart Service uses Redis as its persistence layer.
+Cart Service uses Redis through Spring Data Redis.
 
-Spring Data Redis repositories manage cart persistence through `CartRepository`.
+The Cart entity is stored using the Redis keyspace `carts`.
 
-## Key Configuration
+## Configuration
 
-- Redis host: `localhost` (configured in `src/main/resources/application.yaml`)
-- Redis port: `6379` (configured in `src/main/resources/application.yaml`)
-- Key prefix: `carts` (declared by `@RedisHash` on `Cart`)
-- Cart expiration: `86400` seconds (24 hours, declared by `@RedisHash`)
+- Host: localhost
+- Port: 6379
+- Keyspace: carts
+- Expiration: 86400 seconds (24 hours)
 
 ## Expiration
 
-Carts expire after 24 hours. Spring Data Redis applies the configured TTL when the cart is saved; saving it again refreshes the expiration period.
+Each cart has a 24-hour expiration configured through `@RedisHash`.
+
+Saving a cart refreshes its expiration according to the configured entity TTL.
 
 ## Stored Data
 
-Each cart stores:
-
 - Cart ID
-- User ID
+- User ID (nullable for guest carts)
 - Product IDs
 - Product quantities
 - Creation timestamp
 - Last modification timestamp
 
-Product descriptions, prices and inventory quantities are not stored.
+## Testing
+
+Redis persistence and expiration are tested using Testcontainers and a real Redis container.
+
+## Business Rules
+
+- Cart Service does not reserve inventory.
+- Cart Service does not store authoritative product prices.
+- Product Service remains the source of truth for catalog data.
